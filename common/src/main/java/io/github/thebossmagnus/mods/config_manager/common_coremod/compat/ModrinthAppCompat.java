@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static io.github.thebossmagnus.mods.config_manager.common.Constants.LOGGER;
+import static io.github.thebossmagnus.mods.config_manager.common_coremod.Constants.LOGGER;
 
 /*
 In the Modrinth app, enabling instance options under window size enable Fullscreen.

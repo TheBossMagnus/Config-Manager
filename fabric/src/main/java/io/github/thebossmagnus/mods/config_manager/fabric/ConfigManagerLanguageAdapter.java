@@ -6,7 +6,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.LanguageAdapter;
 import net.fabricmc.loader.api.ModContainer;
 
-
+@SuppressWarnings("Unused")
 public class ConfigManagerLanguageAdapter implements LanguageAdapter {
 
     @SuppressWarnings("unused")
