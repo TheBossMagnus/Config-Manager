@@ -26,6 +26,9 @@ dependencies {
 }
 
 jar {
+    from(project(':common').sourceSets.main.output) {
+        include 'io/github/thebossmagnus/mods/config_manager/common_coremod/**'
+    }
     from(project(':neoforge').tasks.jar) {
         rename { "config_manager-neoforge.jar" }
         into 'META-INF/jarjar'
