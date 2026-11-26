@@ -1,5 +1,7 @@
 /**
- * Adapted from https://github.com/KostromDan/Crash-Assistant, LGPL-3.0
+ * Workaround to load the neoforge mod earlier than the neoforge mod loader would normally do.
+ * Adapted from https://github.com/KostromDan/Crash-Assistant/blob/26.2/neoforge_coremod/src/main/java/dev/kostromdan/mods/crash_assistant/core_mod/services/CrashAssistantDependencyLocator.java
+ * Under https://github.com/KostromDan/Crash-Assistant/blob/app-common-config/LICENSE.md
  */
 package io.github.thebossmagnus.mods.config_manager.core_mod.services;
 
@@ -9,12 +11,9 @@ import net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReade
 import net.neoforged.neoforgespi.locating.IDependencyLocator;
 import net.neoforged.neoforgespi.locating.IDiscoveryPipeline;
 import net.neoforged.neoforgespi.locating.IModFile;
-import net.neoforged.neoforgespi.locating.ModFileInfoParser;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -24,10 +23,7 @@ import java.util.Optional;
 
 import static io.github.thebossmagnus.mods.config_manager.common.Constants.MOD_ID;
 
-
-/**
- * Since neoforge doesn't load jar in jar mods from coremods, we do it by ourselves.
- */
+@SuppressWarnings("UnstableApiUsage")
 public class ConfigManagerDependencyLocator extends JarInJarDependencyLocator implements IDependencyLocator {
     private static final Logger LOGGER = LogManager.getLogger(MOD_ID + "_dependency_locator");
 
@@ -35,32 +31,9 @@ public class ConfigManagerDependencyLocator extends JarInJarDependencyLocator im
     public void scanMods(List<IModFile> loadedMods, IDiscoveryPipeline pipeline) {
         try {
             IModFile modFile;
-            try {
-                JarContents jarContents = JarContents.ofPath(Path.of(ConfigManagerDependencyLocator.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
-                modFile = IModFile.create(jarContents, JarModsDotTomlModFileReader::manifestParser);
-            } catch (NoClassDefFoundError | NoSuchMethodError e) {
-                Path path = Path.of(ConfigManagerDependencyLocator.class.getProtectionDomain().getCodeSource().getLocation().toURI());
 
-                Class<?> secureJarClass = Class.forName("net.neoforged.fml.classloading.SecureJar");
-                Method fromMethod = secureJarClass.getDeclaredMethod("from", Path[].class);
-                Object secureJar = fromMethod.invoke(null, (Object) new Path[]{path});
-
-                Class<?> readerClass = Class.forName("net.neoforged.fml.loading.moddiscovery.readers.JarModsDotTomlModFileReader");
-                Method manifestParserMethod = readerClass.getDeclaredMethod("manifestParser", IModFile.class);
-
-                MethodHandles.Lookup lookup = MethodHandles.lookup();
-                MethodHandle manifestParserHandle = lookup.unreflect(manifestParserMethod);
-                ModFileInfoParser parser = (iModFile) -> {
-                    try {
-                        return (net.neoforged.neoforgespi.language.IModFileInfo) manifestParserHandle.invoke(iModFile);
-                    } catch (Throwable e1) {
-                        throw new RuntimeException("Failed to invoke manifestParser", e1);
-                    }
-                };
-
-                Method createMethod = IModFile.class.getDeclaredMethod("create", secureJarClass, ModFileInfoParser.class);
-                modFile = (IModFile) createMethod.invoke(null, secureJar, parser);
-            }
+            JarContents jarContents = JarContents.ofPath(Path.of(ConfigManagerDependencyLocator.class.getProtectionDomain().getCodeSource().getLocation().toURI()));
+            modFile = IModFile.create(jarContents, JarModsDotTomlModFileReader::manifestParser);
 
             // Use reflection to access the private loadModFileFrom method
             Method loadModFileFromMethod = JarInJarDependencyLocator.class.getDeclaredMethod("loadModFileFrom", IModFile.class, String.class, IDiscoveryPipeline.class, Map.class);
@@ -71,6 +44,10 @@ public class ConfigManagerDependencyLocator extends JarInJarDependencyLocator im
 
             @SuppressWarnings("unchecked") Optional<IModFile> neoForgeMod = (Optional<IModFile>) loadModFileFromMethod.invoke(this, modFile, "META-INF/jarjar/config_manager-neoforge.jar", pipeline, createdModFiles);
 
+            if (neoForgeMod.isEmpty()) {
+                LOGGER.error("Failed to load config_manager-neoforge.jar from the embedded jar.");
+                return;
+            }
             pipeline.addModFile(neoForgeMod.get());
         } catch (Exception e) {
             LOGGER.error("Error while adding config_manager-neoforge.jar to pipeline: ", e);

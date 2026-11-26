@@ -24,7 +24,6 @@ public class ConfigManagerEarlyEntrypoint implements GraphicsBootstrapper {
     public ConfigManagerEarlyEntrypoint() {
         Path gameDir = FMLLoader.getCurrent().getGameDir();
         ConfigManagerStartup.run(gameDir);
-
     }
 
     @Override
