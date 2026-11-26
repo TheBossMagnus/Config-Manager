@@ -20,8 +20,7 @@ public final class ResetAndCopyConfig {
 
         // Delete everything in config except modpacks_defaults
         try (Stream<Path> stream = Files.list(configDir)) {
-            stream.filter(path -> !path.getFileName().toString().equals(Constants.DIR_NAME))
-                    .forEach(ResetAndCopyConfig::deleteRecursively);
+            stream.filter(path -> !path.getFileName().toString().equals(Constants.DIR_NAME)).forEach(ResetAndCopyConfig::deleteRecursively);
         } catch (IOException e) {
             throw new RuntimeException("Failed to clean config directory", e);
         }

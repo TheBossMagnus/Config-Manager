@@ -16,16 +16,8 @@ public class Gui extends Screen {
     private static final int COLOR_RED = 0xFF0000;
     private static final int COLOR_WHITE = 0xFFFFFF;
     private final Screen parent;
-    private final Component updateWarnings = Component.translatable("* %s\n" +
-                    "* %s",
-            Component.translatable("config_manager.warning.lose_some_config"),
-            Component.translatable("config_manager.warning.game_restart")
-    );
-    private final Component resetWarnings = Component.translatable("* %s\n" +
-                    "* %s",
-            Component.translatable("config_manager.warning.lose_all_config"),
-            Component.translatable("config_manager.warning.game_restart")
-    );
+    private final Component updateWarnings = Component.translatable("* %s\n" + "* %s", Component.translatable("config_manager.warning.lose_some_config"), Component.translatable("config_manager.warning.game_restart"));
+    private final Component resetWarnings = Component.translatable("* %s\n" + "* %s", Component.translatable("config_manager.warning.lose_all_config"), Component.translatable("config_manager.warning.game_restart"));
 
     private MultilineLabelWidget updateWarningsLabel;
     private MultilineLabelWidget resetWarningsLabel;
@@ -39,37 +31,29 @@ public class Gui extends Screen {
     private Button createConfigButton(Component label, Runnable flagSetter) {
         final boolean[] isFirstClick = {true};
         return Button.builder(label, (btn) -> {
-                    if (isFirstClick[0]) {
-                        btn.setMessage(Component.translatable("config_manager.confirmation").withStyle(style -> style.withColor(COLOR_RED)));
-                        isFirstClick[0] = false;
-                    } else {
-                        try {
-                            flagSetter.run();
-                            Constants.LOGGER.info("Flag Added, it will be processed on the next game boot");
-                            btn.setMessage(Component.translatable("config_manager.success").withStyle(style -> style.withColor(COLOR_WHITE)));
-                        } catch (Throwable e) {
-                            Constants.LOGGER.error("Failed to add flag", e);
-                            btn.setMessage(Component.translatable("config_manager.error").withStyle(style -> style.withColor(COLOR_RED)));
-                        }
-                        btn.active = false;
-                    }
-                })
-                .size(buttonWidth, buttonHeight)
-                .build();
+            if (isFirstClick[0]) {
+                btn.setMessage(Component.translatable("config_manager.confirmation").withStyle(style -> style.withColor(COLOR_RED)));
+                isFirstClick[0] = false;
+            } else {
+                try {
+                    flagSetter.run();
+                    Constants.LOGGER.info("Flag Added, it will be processed on the next game boot");
+                    btn.setMessage(Component.translatable("config_manager.success").withStyle(style -> style.withColor(COLOR_WHITE)));
+                } catch (Throwable e) {
+                    Constants.LOGGER.error("Failed to add flag", e);
+                    btn.setMessage(Component.translatable("config_manager.error").withStyle(style -> style.withColor(COLOR_RED)));
+                }
+                btn.active = false;
+            }
+        }).size(buttonWidth, buttonHeight).build();
     }
 
     @Override
     protected void init() {
-        Button updateButton = createConfigButton(
-                Component.translatable("config_manager.update_config"),
-                () -> AddFlagsUtil.setUpdateFlag(true)
-        );
+        Button updateButton = createConfigButton(Component.translatable("config_manager.update_config"), () -> AddFlagsUtil.setUpdateFlag(true));
         updateButton.setPosition((int) ((this.width - buttonWidth) * 0.15), (int) ((this.height - buttonHeight) * 0.6));
 
-        Button resetButton = createConfigButton(
-                Component.translatable("config_manager.reset_config"),
-                () -> AddFlagsUtil.setOverwriteFlag(true)
-        );
+        Button resetButton = createConfigButton(Component.translatable("config_manager.reset_config"), () -> AddFlagsUtil.setOverwriteFlag(true));
         resetButton.setPosition((int) ((this.width - buttonWidth) * 0.85), (int) ((this.height - buttonHeight) * 0.6));
 
         Button closeButton = Button.builder(Component.translatable("config_manager.close"), (_) -> this.onClose()).pos((int) ((this.width - buttonWidth) * 0.5), (int) ((this.height - buttonHeight) * 0.95)).size(buttonWidth, buttonHeight).build();
@@ -81,25 +65,9 @@ public class Gui extends Screen {
         int buttonY = (int) ((this.height - buttonHeight) * 0.6);
         int availableHeight = (int) (buttonY - 15 - this.height * 0.05); // Available height from top to text end position
 
-        updateWarningsLabel = new MultilineLabelWidget(
-                this.font,
-                updateWarnings,
-                (int) ((this.width - buttonWidth) * 0.15),
-                (int) (this.height * 0.05),
-                buttonWidth,
-                availableHeight,
-                true
-        );
+        updateWarningsLabel = new MultilineLabelWidget(this.font, updateWarnings, (int) ((this.width - buttonWidth) * 0.15), (int) (this.height * 0.05), buttonWidth, availableHeight, true);
 
-        resetWarningsLabel = new MultilineLabelWidget(
-                this.font,
-                resetWarnings,
-                (int) ((this.width - buttonWidth) * 0.85),
-                (int) (this.height * 0.05),
-                buttonWidth,
-                availableHeight,
-                true
-        );
+        resetWarningsLabel = new MultilineLabelWidget(this.font, resetWarnings, (int) ((this.width - buttonWidth) * 0.85), (int) (this.height * 0.05), buttonWidth, availableHeight, true);
     }
 
     @Override

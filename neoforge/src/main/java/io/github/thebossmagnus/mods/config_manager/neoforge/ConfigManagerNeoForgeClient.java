@@ -11,6 +11,6 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 @Mod(value = Constants.MOD_ID, dist = Dist.CLIENT)
 public class ConfigManagerNeoForgeClient {
     public ConfigManagerNeoForgeClient() {
-        ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (mc, parent) -> new Gui(parent));
+        ModLoadingContext.get().registerExtensionPoint(IConfigScreenFactory.class, () -> (_, parent) -> new Gui(parent));
     }
 }
