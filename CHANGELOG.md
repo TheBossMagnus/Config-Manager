@@ -1,1 +1,1 @@
-* Fix the workaround for Modrinth app fullscreen setting
+* Fixed a regression when running on NeoForge
