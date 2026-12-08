@@ -4,9 +4,7 @@ import io.github.thebossmagnus.mods.config_manager.common.AddFlagsUtil;
 import io.github.thebossmagnus.mods.config_manager.common.Constants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -29,6 +27,7 @@ public class Gui extends Screen {
     private static final int CONFIRM_COLOR = 0xFF5555;
 
     private final Screen parent;
+    private List<Card> cards = List.of();
 
     @SuppressWarnings("unused")
     public Gui(Screen parent) {
@@ -37,12 +36,7 @@ public class Gui extends Screen {
     }
 
     private static Component warning(String specificWarningKey) {
-        return Component.translatable(
-                "%s\n" +
-                        "%s",
-                Component.translatable(specificWarningKey),
-                Component.translatable("config_manager.warning.game_restart")
-        );
+        return Component.translatable("%s\n" + "%s", Component.translatable(specificWarningKey), Component.translatable("config_manager.warning.game_restart"));
     }
 
     @Override
@@ -56,46 +50,41 @@ public class Gui extends Screen {
         int firstBoxStart = (width - contentWidth) / 2;
         int secondBoxStart = firstBoxStart + cardWidth + CARD_GAP;
         int textWidth = cardWidth - CARD_PADDING * 2; // how much space we have for the text inside
-        int cardHeight = Math.max(
-                Card.height(font, textWidth, updateLabel, updateWarningText),
-                Card.height(font, textWidth, resetLabel, resetWarningText)
-        ); // take the taller of the two cards to align them
+        int cardHeight = Math.max(Card.height(font, textWidth, updateLabel, updateWarningText), Card.height(font, textWidth, resetLabel, resetWarningText)); // take the taller of the two cards to align them
         int buttonY = MARGIN + cardHeight - CARD_PADDING - BUTTON_HEIGHT; //At what height to place the two buttons
 
-        addWidget(new Card(font, firstBoxStart, MARGIN, cardWidth, cardHeight, UPDATE_COLOR, updateLabel, updateWarningText));
-        addWidget(new Card(font, secondBoxStart, MARGIN, cardWidth, cardHeight, RESET_COLOR, resetLabel, resetWarningText));
-        addRenderableWidget(actionButton(updateLabel, () -> AddFlagsUtil.setUpdateFlag(true),
-                firstBoxStart + CARD_PADDING, buttonY, textWidth));
-        addRenderableWidget(actionButton(resetLabel, () -> AddFlagsUtil.setOverwriteFlag(true),
-                secondBoxStart + CARD_PADDING, buttonY, textWidth));
-        addRenderableWidget(Button.builder(Component.translatable("config_manager.close"), _ -> onClose())
-                .bounds((width - CLOSE_BUTTON_WIDTH) / 2, height - MARGIN,
-                        Math.min(CLOSE_BUTTON_WIDTH, width - MARGIN), BUTTON_HEIGHT)
-                .build());
+        cards = List.of(new Card(font, firstBoxStart, MARGIN, cardWidth, cardHeight, UPDATE_COLOR, updateLabel, updateWarningText), new Card(font, secondBoxStart, MARGIN, cardWidth, cardHeight, RESET_COLOR, resetLabel, resetWarningText));
+        addRenderableWidget(actionButton(updateLabel, () -> AddFlagsUtil.setUpdateFlag(true), firstBoxStart + CARD_PADDING, buttonY, textWidth));
+        addRenderableWidget(actionButton(resetLabel, () -> AddFlagsUtil.setOverwriteFlag(true), secondBoxStart + CARD_PADDING, buttonY, textWidth));
+        addRenderableWidget(Button.builder(Component.translatable("config_manager.close"), _ -> onClose()).bounds((width - CLOSE_BUTTON_WIDTH) / 2, height - MARGIN, Math.min(CLOSE_BUTTON_WIDTH, width - MARGIN), BUTTON_HEIGHT).build());
+    }
+
+    @Override
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+        for (Card card : cards) {
+            card.extractRenderState(graphics);
+        }
+        super.extractRenderState(graphics);
     }
 
     private Button actionButton(Component label, Runnable action, int x, int y, int buttonWidth) {
         boolean[] confirmed = {false};
         return Button.builder(label, button -> {
-                    if (!confirmed[0]) {
-                        button.setMessage(Component.translatable("config_manager.confirmation")
-                                .withStyle(style -> style.withColor(CONFIRM_COLOR)));
-                        confirmed[0] = true;
-                        return;
-                    }
-                    try {
-                        action.run();
-                        Constants.LOGGER.info("Flag Added, it will be processed on the next game boot");
-                        button.setMessage(Component.translatable("config_manager.success"));
-                    } catch (Throwable e) {
-                        Constants.LOGGER.error("Failed to add flag", e);
-                        button.setMessage(Component.translatable("config_manager.error")
-                                .withStyle(style -> style.withColor(CONFIRM_COLOR)));
-                    }
-                    button.active = false;
-                })
-                .bounds(x, y, buttonWidth, BUTTON_HEIGHT)
-                .build();
+            if (!confirmed[0]) {
+                button.setMessage(Component.translatable("config_manager.confirmation").withStyle(style -> style.withColor(CONFIRM_COLOR)));
+                confirmed[0] = true;
+                return;
+            }
+            try {
+                action.run();
+                Constants.LOGGER.info("Flag Added, it will be processed on the next game boot");
+                button.setMessage(Component.translatable("config_manager.success"));
+            } catch (Throwable e) {
+                Constants.LOGGER.error("Failed to add flag", e);
+                button.setMessage(Component.translatable("config_manager.error").withStyle(style -> style.withColor(CONFIRM_COLOR)));
+            }
+            button.active = false;
+        }).bounds(x, y, buttonWidth, BUTTON_HEIGHT).build();
     }
 
     @Override
@@ -103,15 +92,22 @@ public class Gui extends Screen {
         this.minecraft.gui.setScreen(this.parent);
     }
 
-    private static final class Card extends AbstractWidget {
+    private static final class Card {
         private final Font font;
+        private final int x;
+        private final int y;
+        private final int width;
+        private final int height;
         private final int accent;
         private final List<FormattedCharSequence> title;
         private final List<FormattedCharSequence> warning;
 
         private Card(Font font, int x, int y, int width, int height, int accent, Component title, Component warning) {
-            super(x, y, width, height, Component.empty());
             this.font = font;
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
             this.accent = accent;
             int textWidth = width - CARD_PADDING * 2;
             this.title = font.split(title.copy().withStyle(style -> style.withColor(accent)), textWidth);
@@ -123,27 +119,20 @@ public class Gui extends Screen {
             return CARD_PADDING * 2 + lineCount * font.lineHeight + TEXT_GAP + BUTTON_GAP + BUTTON_HEIGHT;
         }
 
-        @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-            graphics.fill(getX(), getY(), getX() + width, getY() + height, CARD_COLOR);
-            graphics.fill(getX(), getY(), getX() + width, getY() + 2, accent);
-            int x = getX() + CARD_PADDING;
-            int y = getY() + CARD_PADDING;
+        private void extractRenderState(GuiGraphicsExtractor graphics) {
+            graphics.fill(x, y, x + width, y + height, CARD_COLOR);
+            graphics.fill(x, y, x + width, y + 2, accent);
+            int textX = x + CARD_PADDING;
+            int textY = y + CARD_PADDING;
             for (FormattedCharSequence line : title) {
-                graphics.text(font, line, x, y, 0xFFFFFFFF);
-                y += font.lineHeight;
+                graphics.text(font, line, textX, textY, 0xFFFFFFFF);
+                textY += font.lineHeight;
             }
-            y += TEXT_GAP;
+            textY += TEXT_GAP;
             for (FormattedCharSequence line : warning) {
-                graphics.text(font, line, x, y, 0xFFFFFFFF);
-                y += font.lineHeight;
+                graphics.text(font, line, textX, textY, 0xFFFFFFFF);
+                textY += font.lineHeight;
             }
         }
-
-        @Override
-        protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-            this.defaultButtonNarrationText(output);
-        }
-
     }
 }

@@ -43,18 +43,11 @@ allprojects {
 
 jar.enabled = false
 
-tasks.register('collectJars', Copy) {
-    //dependsOn(':fabric:jar', ':neoforge_coremod:jar')
-    dependsOn(':fabric:jar')
+tasks.register('collectJars', Sync) {
+    dependsOn(':fabric:jar', ':neoforge_coremod:jar')
 
-    from('fabric/build/libs') {
-        include '*.jar'
-        exclude '*-sources.jar', '*-javadoc.jar', '*-dev-shadow.jar'
-    }
-    from('neoforge_coremod/build/libs') {
-        include '*.jar'
-        exclude '*-sources.jar', '*-javadoc.jar', '*-dev-shadow.jar'
-    }
+    from(project(':fabric').tasks.jar.archiveFile)
+    from(project(':neoforge_coremod').tasks.jar.archiveFile)
 
     into layout.buildDirectory.dir('libs')
 }
@@ -65,18 +58,14 @@ tasks.named('build') {
 
 tasks.register('publishUnified') {
     group = "upload"
-    dependsOn(
-            ':fabric:publishUnified',
-            ':neoforge_coremod:publishUnified',
-    )
+    dependsOn(':fabric:publishUnified',
+            ':neoforge_coremod:publishUnified',)
 }
 
 tasks.register('publishUnifiedToLocal') {
     group = "upload"
-    dependsOn(
-            ':fabric:publishUnifiedToLocal',
-            ':neoforge_coremod:publishUnifiedToLocal',
-    )
+    dependsOn(':fabric:publishUnifiedToLocal',
+            ':neoforge_coremod:publishUnifiedToLocal',)
 }
 
 tasks.register('publishRelease') {
