@@ -1,4 +1,6 @@
 {
+  "modmenu.summaryTranslation.config_manager": "Ship configuration files in a simple and user-friendly way",
+  "modmenu.descriptionTranslation.config_manager": "A mod that allows modpack developers to ship configuration files without messing with user's preferences",
   "config_manager.title": "Manage modpacks config",
   "config_manager.close": "Close",
   "config_manager.confirmation": "Are you sure?",

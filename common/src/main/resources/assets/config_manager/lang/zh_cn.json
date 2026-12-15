@@ -1,0 +1,14 @@
+{
+  "modmenu.summaryTranslation.config_manager": "以简单易用的方式分发整合包配置文件",
+  "modmenu.descriptionTranslation.config_manager": "一个允许整合包开发者分发配置文件，同时不干扰玩家个人偏好的模组",
+  "config_manager.title": "管理整合包配置",
+  "config_manager.close": "关闭",
+  "config_manager.confirmation": "你确定吗？",
+  "config_manager.success": "请重启游戏",
+  "config_manager.error": "发生错误",
+  "config_manager.update_config": "更新整合包配置",
+  "config_manager.reset_config": "重置整合包配置",
+  "config_manager.warning.game_restart": "你需要重启游戏",
+  "config_manager.warning.lose_some_config": "§e你的部分设置将被替换为整合包的默认值。§l你当前的配置可能会被部分覆盖§r\n",
+  "config_manager.warning.lose_all_config": "§c§l你当前的所有配置都将被删除，并完全替换为整合包的默认值§r\n"
+}
